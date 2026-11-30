@@ -1,0 +1,22 @@
+[
+  {
+    "mondayId": "sample-1",
+    "ticketNumber": "TT-1601",
+    "name": "Historical — porch light",
+    "status": "CLOSED",
+    "type": "Support",
+    "clientCode": "TT-0001",
+    "createdAt": "2025-11-02T10:00:00.000Z",
+    "resolvedAt": "2025-11-04T15:00:00.000Z",
+    "historical": true,
+    "site": "The Gatehouse",
+    "summary": "Older monday ticket kept as read-only history.",
+    "updates": [
+      {
+        "body": "Porch light replaced on the visit.",
+        "createdAt": "2025-11-04T15:00:00.000Z",
+        "kind": "note"
+      }
+    ]
+  }
+]

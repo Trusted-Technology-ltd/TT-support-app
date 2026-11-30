@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+.env
+.env.local
+*.db
+*.db-journal
+prisma/dev.db
+prisma/test.db
+.vercel
+.DS_Store
+coverage
+*.tsbuildinfo

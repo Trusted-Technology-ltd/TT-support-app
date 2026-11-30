@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build:vercel",
+  "crons": [
+    { "path": "/api/cron/sync-clients", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/digest-visit", "schedule": "45 7 * * 1-5" },
+    { "path": "/api/cron/digest-new", "schedule": "0 8 * * 1-5" },
+    { "path": "/api/cron/digest-junk", "schedule": "0 17 * * 1-5" }
+  ]
+}

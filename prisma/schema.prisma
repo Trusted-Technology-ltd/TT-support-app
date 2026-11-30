@@ -1,0 +1,161 @@
+// Local development uses SQLite so the app runs with no extra services.
+// For Supabase or any Postgres host, change provider to "postgresql"
+// and set DATABASE_URL. The models use only types both databases support.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  role      String
+  active    Boolean   @default(true)
+  entraOid  String?
+  createdAt DateTime  @default(now())
+  assigned  Ticket[]  @relation("Assignee")
+  visits    Ticket[]  @relation("VisitEngineer")
+  messages  Message[]
+  views     BoardView[]
+}
+
+model Client {
+  id         String        @id @default(cuid())
+  clientCode String        @unique
+  name       String        @default("")
+  surname    String        @default("")
+  company    String        @default("")
+  email      String        @default("")
+  phone      String        @default("")
+  address    String        @default("")
+  postCode   String        @default("")
+  trustPack  String?
+  tpRenewal  DateTime?
+  source     String        @default("CLIENT_DATABASE")
+  sites      String        @default("")
+  airtableId String?       @unique
+  syncedAt   DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  emails     ClientEmail[]
+  tickets    Ticket[]
+}
+
+model ClientEmail {
+  id       String @id @default(cuid())
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  email    String
+  @@unique([clientId, email])
+  @@index([email])
+}
+
+model Ticket {
+  id                   String    @id @default(cuid())
+  number               Int       @unique
+  subject              String
+  siteLabel            String    @default("")
+  summary              String    @default("")
+  draftReply           String    @default("")
+  status               String
+  type                 String    @default("SUPPORT")
+  priority             String    @default("NORMAL")
+  urgency              String    @default("STANDARD")
+  assigneeId           String?
+  assignee             User?     @relation("Assignee", fields: [assigneeId], references: [id])
+  clientId             String?
+  client               Client?   @relation(fields: [clientId], references: [id])
+  agent                String    @default("")
+  cases                String    @default("")
+  faultyEquipmentRef   String    @default("")
+  filesNote            String    @default("")
+  visitAt              DateTime?
+  visitEngineerId      String?
+  visitEngineer        User?     @relation("VisitEngineer", fields: [visitEngineerId], references: [id])
+  timerStartedAt       DateTime
+  timerStoppedAt       DateTime?
+  resolutionNotifiedAt DateTime?
+  readOnly             Boolean   @default(false)
+  isJunk               Boolean   @default(false)
+  junkReason           String    @default("")
+  source               String    @default("EMAIL")
+  mondayId             String?
+  lastActivityAt       DateTime
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  messages             Message[]
+}
+
+model Message {
+  id                String   @id @default(cuid())
+  ticketId          String
+  ticket            Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  kind              String
+  direction         String
+  body              String
+  subject           String   @default("")
+  fromEmail         String   @default("")
+  fromName          String   @default("")
+  toEmail           String   @default("")
+  internetMessageId String?  @unique
+  inReplyTo         String   @default("")
+  referencesHeader  String   @default("")
+  graphMessageId    String?
+  delivery          String   @default("RECEIVED")
+  deliveryDetail    String   @default("")
+  authorId          String?
+  author            User?    @relation(fields: [authorId], references: [id])
+  createdAt         DateTime @default(now())
+}
+
+model ReplyTemplate {
+  id      String @id @default(cuid())
+  name    String
+  body    String
+  purpose String @default("REPLY")
+  sort    Int    @default(0)
+}
+
+model AppSetting {
+  key   String @id
+  value String
+}
+
+model MockInbound {
+  id        String   @id @default(cuid())
+  payload   String
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model DigestLog {
+  id        String   @id @default(cuid())
+  kind      String
+  body      String
+  delivered Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SyncLog {
+  id        String   @id @default(cuid())
+  source    String
+  summary   String
+  createdAt DateTime @default(now())
+}
+
+model BoardView {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  query     String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
