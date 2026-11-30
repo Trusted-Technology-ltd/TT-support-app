@@ -12,7 +12,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "import:monday": "tsx scripts/import-monday.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "build:vercel": "node scripts/set-db-provider.mjs && prisma generate && next build"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
