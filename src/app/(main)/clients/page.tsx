@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TrustPackPill } from "@/components/pills";
 import { clientDisplayName } from "@/lib/format";
+import { clientSearchWhere } from "@/lib/search";
 import { prisma } from "@/server/db";
 
 export default async function ClientsPage({
@@ -11,19 +12,7 @@ export default async function ClientsPage({
   const params = await searchParams;
   const q = (params.q || "").trim();
   const clients = await prisma.client.findMany({
-    where: q
-      ? {
-          OR: [
-            { name: { contains: q } },
-            { surname: { contains: q } },
-            { company: { contains: q } },
-            { postCode: { contains: q } },
-            { clientCode: { contains: q } },
-            { email: { contains: q } },
-            { emails: { some: { email: { contains: q.toLowerCase() } } } },
-          ],
-        }
-      : undefined,
+    where: q ? clientSearchWhere(q) : undefined,
     orderBy: { clientCode: "asc" },
     take: 100,
   });

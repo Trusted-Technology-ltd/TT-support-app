@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { containsFilter } from "@/lib/search";
 import { prisma } from "./db";
 
 export function ticketWhere(filter: string, query: string, userId: string): Prisma.TicketWhereInput {
@@ -19,15 +20,16 @@ export function ticketWhere(filter: string, query: string, userId: string): Pris
   const q = query.trim();
   if (!q) return where;
   const digits = q.match(/\d+/);
+  const text = containsFilter(q);
   const or: Prisma.TicketWhereInput[] = [
-    { subject: { contains: q } },
-    { siteLabel: { contains: q } },
-    { summary: { contains: q } },
-    { client: { name: { contains: q } } },
-    { client: { surname: { contains: q } } },
-    { client: { company: { contains: q } } },
-    { client: { postCode: { contains: q } } },
-    { client: { clientCode: { contains: q } } },
+    { subject: text },
+    { siteLabel: text },
+    { summary: text },
+    { client: { name: text } },
+    { client: { surname: text } },
+    { client: { company: text } },
+    { client: { postCode: text } },
+    { client: { clientCode: text } },
   ];
   if (digits) or.push({ number: Number(digits[0]) });
   where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), { OR: or }];
