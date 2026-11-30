@@ -17,7 +17,7 @@ const statusTone: Record<Status, string> = {
 export function StatusPill({ status }: { status: string }) {
   const tone = statusTone[status as Status] ?? "bg-line text-ink";
   const label = STATUS_LABEL[status as Status] ?? status;
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{label}</span>;
+  return <span className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold tracking-wide ${tone}`}>{label}</span>;
 }
 
 export function TrustPackPill({
@@ -43,12 +43,12 @@ export function TrustPackPill({
       : badge.kind === "none"
         ? "bg-line text-mute"
         : "bg-teal-soft text-teal-dark";
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{text}</span>;
+  return <span className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold tracking-wide ${tone}`}>{text}</span>;
 }
 
 export function TypePill({ type }: { type: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-paper px-2.5 py-1 text-xs font-medium text-ink">
+    <span className="inline-flex items-center bg-paper px-2.5 py-1 text-xs font-medium tracking-wide text-ink">
       {TYPE_LABEL[type as TicketType] ?? type}
     </span>
   );

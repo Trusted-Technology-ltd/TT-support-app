@@ -17,7 +17,7 @@ export default async function NewTicketPage({
 
   return (
     <div className="mx-auto max-w-xl">
-      <Link href="/tickets" className="text-sm font-semibold text-teal">
+      <Link href="/tickets" className="text-sm font-semibold text-teal-dark">
         Back to tickets
       </Link>
       <h1 className="mt-2 font-display text-3xl">New ticket</h1>

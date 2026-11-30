@@ -18,7 +18,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/clients" className="text-sm font-semibold text-teal">
+      <Link href="/clients" className="text-sm font-semibold text-teal-dark">
         Clients
       </Link>
       <p className="mt-3 text-sm font-semibold text-mute">{client.clientCode}</p>

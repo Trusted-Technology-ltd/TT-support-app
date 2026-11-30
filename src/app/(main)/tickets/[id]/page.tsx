@@ -55,7 +55,7 @@ export default async function TicketPage({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/tickets" className="text-sm font-semibold text-teal">
+      <Link href="/tickets" className="text-sm font-semibold text-teal-dark">
         Tickets
       </Link>
       <p className="mt-3 text-sm font-semibold text-mute">

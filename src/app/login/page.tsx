@@ -22,9 +22,12 @@ export default async function LoginPage({
   const microsoft = entraConfigured();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-5 py-10">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">Trusted Technology</p>
-      <h1 className="mt-2 font-display text-4xl text-ink">Support</h1>
+    <div className="min-h-screen">
+      <header className="bg-ink px-5 py-4">
+        <img src="/logo.svg" alt="Trusted Technology" className="h-10 w-auto" />
+      </header>
+      <div className="mx-auto flex max-w-lg flex-col px-5 py-8">
+      <h1 className="font-display text-5xl text-ink">Support</h1>
       <p className="mt-3 text-base leading-relaxed text-mute">
         Tickets for the engineers&apos; phones. Sign in with your Microsoft 365 work account. Add this page to your home screen and it opens like an app.
       </p>
@@ -32,7 +35,7 @@ export default async function LoginPage({
       {error ? <p className="mt-6 rounded-2xl bg-rose-soft px-4 py-3 text-sm text-rose">{error}</p> : null}
 
       {microsoft ? (
-        <a href="/api/auth/signin" className="mt-8 flex min-h-12 items-center justify-center rounded-2xl bg-ink px-4 py-3 text-center text-base font-semibold text-white">
+        <a href="/api/auth/signin" className="mt-8 flex min-h-12 items-center justify-center bg-teal px-4 py-3 text-center text-base font-semibold tracking-wide text-white">
           Sign in with Microsoft
         </a>
       ) : (
@@ -55,7 +58,7 @@ export default async function LoginPage({
                       <span className="block font-semibold">{user.name}</span>
                       <span className="block text-sm text-mute">{user.email}</span>
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-teal">{ROLE_LABEL[user.role as Role]}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-teal-dark">{ROLE_LABEL[user.role as Role]}</span>
                   </button>
                 </form>
               </li>
@@ -63,6 +66,7 @@ export default async function LoginPage({
           </ul>
         </section>
       ) : null}
+      </div>
     </div>
   );
 }

@@ -5,15 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#1a1814",
-        paper: "#f3efe6",
-        card: "#fffcf7",
-        line: "#e3dacb",
-        mute: "#6d655b",
+        ink: "#111111",
+        paper: "#f5f5f5",
+        card: "#ffffff",
+        line: "#e6e6e6",
+        mute: "#4d4d4d",
+        // Brand magenta from trustedtechnology.co.uk (theme colour 18, #DB1D8E).
+        // `dark` is for small text on white, where the pure magenta is too light.
         teal: {
-          DEFAULT: "#0e6b66",
-          dark: "#084743",
-          soft: "#e4f3f1",
+          DEFAULT: "#DB1D8E",
+          dark: "#8E125C",
+          soft: "#F8E7F2",
         },
         amber: {
           DEFAULT: "#8a4e12",
@@ -33,7 +35,13 @@ const config: Config = {
         display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],
       },
       boxShadow: {
-        card: "0 1px 0 rgba(26, 24, 20, 0.04), 0 10px 30px rgba(26, 24, 20, 0.05)",
+        card: "0 1px 0 rgba(17, 17, 17, 0.06)",
+      },
+      borderRadius: {
+        lg: "2px",
+        xl: "2px",
+        "2xl": "2px",
+        "3xl": "2px",
       },
     },
   },
