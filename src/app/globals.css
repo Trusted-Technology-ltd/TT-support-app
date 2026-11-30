@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(14, 107, 102, 0.08), transparent 50%),
+    #ebe4d6;
+  min-height: 100vh;
+}
+
+textarea,
+input,
+select,
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #0e6b66;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #cfe7e4;
+}
