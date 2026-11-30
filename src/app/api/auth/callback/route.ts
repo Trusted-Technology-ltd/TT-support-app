@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { homePath } from "@/lib/home";
 import { absoluteUrl } from "@/lib/url";
 import { completeEntraLogin } from "@/server/entra";
 
@@ -44,8 +45,8 @@ export async function GET(request: Request) {
     if (!response.ok || !json.id_token) {
       throw new Error(json.error_description || "Microsoft didn't return a sign-in token.");
     }
-    await completeEntraLogin(json.id_token, nonce);
-    return NextResponse.redirect(absoluteUrl("/tickets", request));
+    const signedIn = await completeEntraLogin(json.id_token, nonce);
+    return NextResponse.redirect(absoluteUrl(homePath(signedIn.role), request));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Microsoft sign-in failed.";
     return NextResponse.redirect(absoluteUrl(`/login?error=${encodeURIComponent(message)}`, request));

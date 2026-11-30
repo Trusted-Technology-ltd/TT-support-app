@@ -8,17 +8,20 @@ export function ReplyBox({
   draft,
   templates,
   shadow,
+  returnTo,
 }: {
   action: (formData: FormData) => Promise<void>;
   ticketId: string;
   draft: string;
   templates: { id: string; name: string; body: string }[];
   shadow: boolean;
+  returnTo?: string;
 }) {
   const [body, setBody] = useState(draft);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="ticketId" value={ticketId} />
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       <label className="block text-sm font-semibold" htmlFor="reply-template">
         Start from a template
       </label>

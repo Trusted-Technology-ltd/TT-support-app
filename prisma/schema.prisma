@@ -22,6 +22,7 @@ model User {
   assigned  Ticket[]  @relation("Assignee")
   visits    Ticket[]  @relation("VisitEngineer")
   messages  Message[]
+  views     BoardView[]
 }
 
 model Client {
@@ -146,4 +147,15 @@ model SyncLog {
   source    String
   summary   String
   createdAt DateTime @default(now())
+}
+
+model BoardView {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  query     String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

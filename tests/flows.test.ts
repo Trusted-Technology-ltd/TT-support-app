@@ -19,6 +19,7 @@ let userId = "";
 
 async function reset() {
   await prisma.message.deleteMany();
+  await prisma.boardView.deleteMany();
   await prisma.ticket.deleteMany();
   await prisma.clientEmail.deleteMany();
   await prisma.client.deleteMany();

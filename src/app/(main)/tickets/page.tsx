@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DesktopBoardRedirect } from "@/components/desktop-board-redirect";
 import { StatusPill, TrustPackPill } from "@/components/pills";
 import { FILTERS } from "@/lib/constants";
 import { clientDisplayName, formatTicketNumber } from "@/lib/format";
@@ -20,14 +21,22 @@ export default async function TicketsPage({
 
   return (
     <div>
+      <DesktopBoardRedirect enabled={user.role !== "ENGINEER"} />
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Tickets</h1>
           <p className="mt-1 text-sm text-mute">{tickets.length} shown</p>
         </div>
-        <Link href="/tickets/new" className="min-h-11 rounded-full bg-teal px-4 py-2 text-sm font-semibold text-white">
-          New
-        </Link>
+        <div className="flex gap-2">
+          {user.role !== "ENGINEER" ? (
+            <Link href="/board" className="min-h-11 border border-ink px-4 py-2 text-sm font-semibold">
+              Office board
+            </Link>
+          ) : null}
+          <Link href="/tickets/new" className="min-h-11 bg-teal px-4 py-2 text-sm font-semibold text-white">
+            New
+          </Link>
+        </div>
       </div>
 
       <form action="/tickets" className="mt-4 flex gap-2">

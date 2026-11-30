@@ -13,7 +13,7 @@ function jwks(tenant: string) {
   return set;
 }
 
-export async function completeEntraLogin(idToken: string, nonce: string): Promise<void> {
+export async function completeEntraLogin(idToken: string, nonce: string): Promise<{ role: Role }> {
   const tenant = process.env.ENTRA_TENANT_ID;
   const clientId = process.env.ENTRA_CLIENT_ID;
   if (!tenant || !clientId) throw new Error("Microsoft sign-in is not configured.");
@@ -58,6 +58,7 @@ export async function completeEntraLogin(idToken: string, nonce: string): Promis
     name: user.name,
     role: user.role as Role,
   });
+  return { role: user.role as Role };
 }
 
 function emailFromClaims(payload: { email?: string; preferred_username?: string; upn?: string }): string {

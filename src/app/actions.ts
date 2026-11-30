@@ -11,7 +11,14 @@ import { runDigest } from "@/server/digests";
 import { requireAdmin, requireOffice, requireUser } from "@/server/guard";
 import { allocateTicketNumber, ingestEmail, ingestMailbox } from "@/server/ingest";
 import { setSetting } from "@/server/settings";
+import { bulkUpdateTickets, deleteBoardView, inlineUpdateTicket, saveBoardView } from "@/server/board";
 import { addInternalNote, changeStatus, sendReply } from "@/server/tickets";
+
+function safeReturn(formData: FormData, fallback: string): string {
+  const raw = String(formData.get("returnTo") || "");
+  if (raw.startsWith("/board") || raw.startsWith("/tickets")) return raw;
+  return fallback;
+}
 
 function ticketError(ticketId: string, error: unknown): never {
   const message = error instanceof Error ? error.message : "Something went wrong.";
@@ -24,9 +31,17 @@ export async function saveReply(formData: FormData) {
   try {
     await sendReply({ ticketId, authorId: user.id, body: String(formData.get("body") || "") });
   } catch (error) {
+    const back = safeReturn(formData, `/tickets/${ticketId}`);
+    if (back.startsWith("/board")) {
+      const message = error instanceof Error ? error.message : "Could not save the reply.";
+      redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`);
+    }
     ticketError(ticketId, error);
   }
   revalidatePath(`/tickets/${ticketId}`);
+  revalidatePath("/board");
+  const back = safeReturn(formData, "");
+  if (back.startsWith("/board")) redirect(back);
 }
 
 export async function saveNote(formData: FormData) {
@@ -35,9 +50,17 @@ export async function saveNote(formData: FormData) {
   try {
     await addInternalNote({ ticketId, authorId: user.id, body: String(formData.get("body") || "") });
   } catch (error) {
+    const back = safeReturn(formData, `/tickets/${ticketId}`);
+    if (back.startsWith("/board")) {
+      const message = error instanceof Error ? error.message : "Could not save the note.";
+      redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`);
+    }
     ticketError(ticketId, error);
   }
   revalidatePath(`/tickets/${ticketId}`);
+  revalidatePath("/board");
+  const back = safeReturn(formData, "");
+  if (back.startsWith("/board")) redirect(back);
 }
 
 export async function saveStatus(formData: FormData) {
@@ -283,6 +306,82 @@ export async function simulateEmail(formData: FormData) {
     receivedAt: new Date(),
   });
   revalidatePath("/tickets");
+  revalidatePath("/board");
   if (result.ticketId) redirect(`/tickets/${result.ticketId}`);
   redirect("/tickets");
+}
+
+function boardReturn(formData: FormData, notice?: string, error?: string): never {
+  const back = safeReturn(formData, "/board");
+  const url = new URL(back, "http://local");
+  url.searchParams.delete("error");
+  url.searchParams.delete("notice");
+  if (notice) url.searchParams.set("notice", notice);
+  if (error) url.searchParams.set("error", error);
+  redirect(`${url.pathname}${url.search}`);
+}
+
+export async function boardInline(formData: FormData) {
+  const user = await requireOffice();
+  try {
+    await inlineUpdateTicket({
+      ticketId: String(formData.get("ticketId") || ""),
+      authorId: user.id,
+      field: String(formData.get("field") || "") as "status" | "assignee" | "type" | "priority" | "urgency",
+      value: String(formData.get("value") || ""),
+      confirm: String(formData.get("confirm") || "") === "yes",
+    });
+  } catch (error) {
+    boardReturn(formData, undefined, error instanceof Error ? error.message : "Could not update the ticket.");
+  }
+  revalidatePath("/board");
+  boardReturn(formData, "Saved.");
+}
+
+export async function boardBulk(formData: FormData) {
+  const user = await requireOffice();
+  const ids = formData.getAll("ids").map(String).filter(Boolean);
+  const status = String(formData.get("status") || "");
+  const assignee = String(formData.get("assignee") || "");
+  const assigneeSet = formData.get("assigneeSet") === "yes";
+  try {
+    const result = await bulkUpdateTickets({
+      ticketIds: ids,
+      authorId: user.id,
+      status: status || undefined,
+      assigneeId: assigneeSet ? assignee : undefined,
+      confirm: String(formData.get("confirm") || "") === "yes",
+    });
+    revalidatePath("/board");
+    const skipped = result.skipped.length ? ` ${result.skipped.length} skipped.` : "";
+    boardReturn(formData, `Updated ${result.updated}.${skipped}`);
+  } catch (error) {
+    boardReturn(formData, undefined, error instanceof Error ? error.message : "Could not update those tickets.");
+  }
+}
+
+export async function boardSaveView(formData: FormData) {
+  const user = await requireOffice();
+  try {
+    await saveBoardView({
+      userId: user.id,
+      name: String(formData.get("name") || ""),
+      query: String(formData.get("query") || ""),
+    });
+  } catch (error) {
+    boardReturn(formData, undefined, error instanceof Error ? error.message : "Could not save the view.");
+  }
+  revalidatePath("/board");
+  boardReturn(formData, "View saved.");
+}
+
+export async function boardDeleteView(formData: FormData) {
+  const user = await requireOffice();
+  try {
+    await deleteBoardView({ userId: user.id, id: String(formData.get("id") || "") });
+  } catch (error) {
+    boardReturn(formData, undefined, error instanceof Error ? error.message : "Could not delete the view.");
+  }
+  revalidatePath("/board");
+  boardReturn(formData, "View removed.");
 }

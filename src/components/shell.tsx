@@ -1,12 +1,7 @@
 import Link from "next/link";
 import type { Role } from "@/lib/constants";
 import { ROLE_LABEL } from "@/lib/constants";
-
-const links = [
-  { href: "/tickets", label: "Tickets" },
-  { href: "/clients", label: "Clients" },
-  { href: "/stats", label: "Stats" },
-];
+import { homePath } from "@/lib/home";
 
 export function AppShell({
   user,
@@ -17,12 +12,25 @@ export function AppShell({
   shadow: boolean;
   children: React.ReactNode;
 }) {
-  const nav = user.role === "ENGINEER" ? links : [...links, { href: "/settings", label: "Settings" }];
+  const nav =
+    user.role === "ENGINEER"
+      ? [
+          { href: "/tickets", label: "Tickets" },
+          { href: "/clients", label: "Clients" },
+          { href: "/stats", label: "Stats" },
+        ]
+      : [
+          { href: "/board", label: "Board" },
+          { href: "/tickets?stay=1", label: "Phone" },
+          { href: "/clients", label: "Clients" },
+          { href: "/stats", label: "Stats" },
+          { href: "/settings", label: "Settings" },
+        ];
   return (
     <div className="min-h-screen">
       <header className="bg-ink text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/tickets" className="shrink-0" aria-label="Trusted Technology support">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3">
+          <Link href={homePath(user.role)} className="shrink-0" aria-label="Trusted Technology support">
             <img src="/logo.svg" alt="" className="h-8 w-auto sm:h-9" />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
@@ -54,7 +62,7 @@ export function AppShell({
           </p>
         )}
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-5 pb-28 md:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-5 pb-28 md:pb-10">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
           {nav.map((item) => (

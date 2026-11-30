@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/constants";
 import { devLoginAllowed } from "@/lib/dev";
+import { homePath } from "@/lib/home";
 import { absoluteUrl } from "@/lib/url";
 import { prisma } from "@/server/db";
 import { writeSession } from "@/server/session";
@@ -16,5 +17,5 @@ export async function POST(request: Request) {
     return NextResponse.redirect(absoluteUrl("/login?error=disabled", request), 303);
   }
   await writeSession({ id: user.id, email: user.email, name: user.name, role: user.role as Role });
-  return NextResponse.redirect(absoluteUrl("/tickets", request), 303);
+  return NextResponse.redirect(absoluteUrl(homePath(user.role), request), 303);
 }
